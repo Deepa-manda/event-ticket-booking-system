@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Event Ticket Booking System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f5fb;
+            color: #222;
+        }
+
+        header {
+            background: #29245c;
+            color: white;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-size: 24px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #393080, #8065d9);
+            color: white;
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            font-size: 17px;
+        }
+
+        .container {
+            width: 85%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .events {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .event-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000012;
+        }
+
+        .event-card h3 {
+            color: #393080;
+            margin-bottom: 12px;
+        }
+
+        .event-card p {
+            margin: 9px 0;
+        }
+
+        button {
+            background: #5143a5;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        button:hover {
+            background: #30256e;
+        }
+
+        .booking {
+            background: white;
+            padding: 25px;
+            margin-top: 35px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000012;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        .required {
+            color: red;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        footer {
+            background: #29245c;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 600px) {
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .container {
+                width: 92%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>Event Booking</h2>
+        <a href="#booking">Book Tickets</a>
+    </header>
+
+    <section class="hero">
+        <h1>Welcome to Event Ticket Booking</h1>
+        <p>Discover events and book your tickets easily!</p>
+    </section>
+
+    <div class="container">
+
+        <h2>Available Events</h2>
+
+        <div class="events" id="events">
+            Loading events...
+        </div>
+
+        <section class="booking" id="booking">
+
+            <h2>Book Your Tickets</h2>
+
+            <form id="bookingForm">
+
+                <label>
+                    Customer Name
+                    <span class="required">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="customerName"
+                    placeholder="Enter your name"
+                    required
+                >
+
+                <label>
+                    Event ID
+                    <span class="required">*</span>
+                </label>
+
+                <input
+                    type="number"
+                    id="eventId"
+                    placeholder="Enter Event ID"
+                    min="1"
+                    required
+                >
+
+                <label>
+                    Number of Tickets
+                    <span class="required">*</span>
+                </label>
+
+                <input
+                    type="number"
+                    id="tickets"
+                    placeholder="Number of tickets"
+                    min="1"
+                    required
+                >
+
+                <button type="submit">Book Now</button>
+
+            </form>
+
+            <p id="message"></p>
+
+        </section>
+
+    </div>
+
+    <footer>
+        <p>Event Ticket Booking System | Developed using Python FastAPI</p>
+    </footer>
+
+    <script>
+
+        const API_URL = "http://127.0.0.1:8000";
+
+        // Load available events
+
+        async function loadEvents() {
+
+            const eventsContainer =
+                document.getElementById("events");
+
+            try {
+
+                const response =
+                    await fetch(`${API_URL}/events`);
+
+                if (!response.ok) {
+                    throw new Error("Unable to load events");
+                }
+
+                const events = await response.json();
+
+                eventsContainer.innerHTML = "";
+
+                if (events.length === 0) {
+
+                    eventsContainer.innerHTML =
+                        "<p>No events available.</p>";
+
+                    return;
+                }
+
+                events.forEach(event => {
+
+                    eventsContainer.innerHTML += `
+                        <div class="event-card">
+
+                            <h3>${event.name}</h3>
+
+                            <p>
+                                <strong>Event ID:</strong>
+                                ${event.id}
+                            </p>
+
+                            <p>
+                                <strong>Location:</strong>
+                                ${event.location}
+                            </p>
+
+                            <p>
+                                <strong>Price:</strong>
+                                ₹${event.price}
+                            </p>
+
+                            <button onclick="selectEvent(${event.id})">
+                                Book This Event
+                            </button>
+
+                        </div>
+                    `;
+
+                });
+
+            } catch (error) {
+
+                eventsContainer.innerHTML =
+                    "<p>Cannot connect to the backend. Please start FastAPI.</p>";
+
+            }
+        }
+
+        // Select an event
+
+        function selectEvent(id) {
+
+            document.getElementById("eventId").value = id;
+
+            document.getElementById("booking").scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
+
+        // Submit booking details
+
+        document.getElementById("bookingForm").addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+                const bookingData = {
+
+                    customer_name:
+                        document.getElementById("customerName").value,
+
+                    event_id:
+                        Number(document.getElementById("eventId").value),
+
+                    number_of_tickets:
+                        Number(document.getElementById("tickets").value)
+
+                };
+
+                const message =
+                    document.getElementById("message");
+
+                try {
+
+                    const response = await fetch(
+                        `${API_URL}/bookings`,
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+
+                            body: JSON.stringify(bookingData)
+                        }
+                    );
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            result.detail || "Booking failed"
+                        );
+                    }
+
+                    message.style.color = "green";
+
+                    message.textContent =
+                        "Booking successful! Booking ID: " +
+                        result.booking.id;
+
+                    document.getElementById("bookingForm").reset();
+
+                } catch (error) {
+
+                    message.style.color = "red";
+
+                    message.textContent = error.message;
+
+                }
+
+            }
+        );
+
+        // Start loading events
+
+        loadEvents();
+
+    </script>
+
+</body>
+</html>
